@@ -57,13 +57,15 @@ npm.cmd --prefix Backend ci
 Copy-Item Backend/.env.example Backend/.env
 ```
 
-Create a MongoDB Atlas database user with read/write access to the ResolveDesk database. Add the IP address from which the API will connect to the Atlas project's IP access list. Use the Drivers connection string, specify the database name, and URL-encode reserved characters in credentials. [Atlas driver setup](https://www.mongodb.com/docs/atlas/driver-connection/)
+For local development, you can use MongoDB Community Server and set `MONGO_URI=mongodb://127.0.0.1:27017/resolvedesk`. On Windows, if MongoDB is installed as a running service, use that service. For a standalone install, put `mongod.exe` on PATH and run `npm.cmd --prefix Backend run db:local` in a separate terminal. The command also finds a copy under `%LOCALAPPDATA%\Complaintsystem\MongoDB\bin` and stores local database files under `%LOCALAPPDATA%\Complaintsystem\MongoDB\data`. [MongoDB Community for Windows](https://www.mongodb.com/docs/v8.0/tutorial/install-mongodb-on-windows/)
+
+If you use Atlas, create a database user with read/write access to the ResolveDesk database. Add the API server's public IP to the Atlas project's IP access list. Use the Drivers connection string, specify the database name, and URL-encode reserved characters in credentials. [Atlas driver setup](https://www.mongodb.com/docs/atlas/driver-connection/)
 
 Set the following in `Backend/.env`. Generate a signing secret with `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`.
 
 | Variable | Value |
 | --- | --- |
-| `MONGO_URI` | Required. Atlas driver URI with the ResolveDesk database name |
+| `MONGO_URI` | Required. Local MongoDB or Atlas connection string with the ResolveDesk database name |
 | `JWT_SECRET` | Required. Random signing secret of at least 32 characters |
 | `PORT` | API port, defaults to 5000 |
 | `NODE_ENV` | `development` locally, `production` when deployed |

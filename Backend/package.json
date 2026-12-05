@@ -5,6 +5,7 @@
   "main": "server.js",
   "scripts": {
     "dev": "nodemon server.js",
+    "db:local": "powershell -NoProfile -ExecutionPolicy RemoteSigned -File scripts/start-local-mongodb.ps1",
     "start": "node server.js",
     "seed": "node scripts/seed.js",
     "test": "node --test"
