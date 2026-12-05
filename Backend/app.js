@@ -8,10 +8,13 @@ import api from './routes/api.js'
 import { handleError } from './middleware/errors.js'
 import { HttpError } from './utils/validation.js'
 
-const dist = fileURLToPath(new URL('../Frontend/dist/', import.meta.url))
-const index = fileURLToPath(new URL('../Frontend/dist/index.html', import.meta.url))
+const packagedFrontend = new URL('./dist/', import.meta.url)
+const hasPackagedFrontend = existsSync(new URL('index.html', packagedFrontend))
+const frontend = hasPackagedFrontend ? packagedFrontend : new URL('../Frontend/dist/', import.meta.url)
+const dist = fileURLToPath(frontend)
+const index = fileURLToPath(new URL('index.html', frontend))
 
-export function createApp({ serveFrontend = process.env.NODE_ENV === 'production' } = {}) {
+export function createApp({ serveFrontend = process.env.NODE_ENV === 'production' || hasPackagedFrontend, databaseReady = () => true } = {}) {
   const app = express()
   const production = process.env.NODE_ENV === 'production'
   const allowedOrigins = new Set([process.env.APP_ORIGIN, ...(!production ? ['http://localhost:5173', 'http://127.0.0.1:5173'] : [])].filter(Boolean))
@@ -24,6 +27,7 @@ export function createApp({ serveFrontend = process.env.NODE_ENV === 'production
   }))
   app.use('/api', (_req, res, next) => {
     res.set('Cache-Control', 'no-store')
+    if (!databaseReady()) return res.status(503).json({ message: 'The database is temporarily unavailable.' })
     next()
   })
   app.use('/api', (req, _res, next) => {

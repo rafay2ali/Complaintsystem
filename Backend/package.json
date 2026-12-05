@@ -7,6 +7,7 @@
     "dev": "nodemon server.js",
     "db:local": "powershell -NoProfile -ExecutionPolicy RemoteSigned -File scripts/start-local-mongodb.ps1",
     "start": "node server.js",
+    "build": "npm --prefix ../Frontend ci --include=dev && npm --prefix ../Frontend run build && node scripts/stage-frontend.js",
     "seed": "node scripts/seed.js",
     "test": "node --test"
   },

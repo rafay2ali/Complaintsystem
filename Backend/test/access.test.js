@@ -39,6 +39,21 @@ test('health succeeds and unauthenticated and expired sessions are rejected', as
   assert.equal((await request('/auth/me', { headers: { cookie: cookie('user', -1) } })).status, 401)
 })
 
+test('API returns a JSON 503 while the database is unavailable', async () => {
+  const unavailable = createApp({ databaseReady: () => false }).listen(0, '127.0.0.1')
+  await once(unavailable, 'listening')
+  try {
+    const base = 'http://127.0.0.1:' + unavailable.address().port
+    for (const path of ['/api/health', '/api/auth/me']) {
+      const response = await fetch(base + path)
+      assert.equal(response.status, 503)
+      assert.deepEqual(await response.json(), { message: 'The database is temporarily unavailable.' })
+    }
+  } finally {
+    await new Promise(resolve => unavailable.close(resolve))
+  }
+})
+
 test('unsafe requests require the CSRF header and reject unapproved origins', async () => {
   assert.equal((await request('/auth/logout', { method: 'POST' })).status, 403)
   const headers = { 'X-ResolveDesk-Request': '1', origin: 'https://unapproved.example' }
