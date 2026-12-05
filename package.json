@@ -1,0 +1,12 @@
+{
+  "name": "complaintsystem",
+  "version": "1.0.0",
+  "private": true,
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "build": "npm --prefix Backend ci --omit=dev && npm --prefix Backend run build",
+    "start": "node Backend/hostinger.cjs"
+  }
+}
