@@ -6,12 +6,19 @@ import { useAuth } from '../../context/AuthContext'
 import { errorMessage } from '../../services/api'
 import { panelFor } from '../../utils/complaints'
 
+const loginOptions = [
+  { label: 'User', title: 'Log in to ResolveDesk', description: 'Access your complaint workspace.' },
+  { label: 'Sub-Admin', title: 'Sub-Admin login', description: 'Access your assigned complaints.' },
+  { label: 'Admin', title: 'Admin login', description: 'Access the administration dashboard.' },
+]
+
 export default function AuthPage({ register = false }) {
   const { user, loading, sessionError, signIn } = useAuth()
   const navigate = useNavigate()
   const [visible, setVisible] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const [loginOption, setLoginOption] = useState(loginOptions[0])
   if (loading) return <Loading />
   if (user) return <Navigate to={panelFor(user.role)} replace />
 
@@ -32,8 +39,12 @@ export default function AuthPage({ register = false }) {
   }
 
   return <div className="auth-page"><header><Brand /></header><main className="auth-card">
-    <h1>{register ? 'Create your account' : 'Log in to ResolveDesk'}</h1>
-    <p>{register ? 'Submit complaints and follow their progress.' : 'Access your complaint workspace.'}</p>
+    <h1>{register ? 'Create your account' : loginOption.title}</h1>
+    <p>{register ? 'Submit complaints and follow their progress.' : loginOption.description}</p>
+    {!register && <div className="login-options" role="group" aria-label="Login options">
+      {loginOptions.map(option => <button key={option.label} type="button" aria-pressed={loginOption === option} disabled={busy}
+        onClick={() => { setLoginOption(option); setError('') }}>{option.label}</button>)}
+    </div>}
     <form className="form-stack" onSubmit={submit}>
       {register && <Field label="Full name"><input name="name" autoComplete="name" maxLength={100} required /></Field>}
       <Field label="Email"><input type="email" name="email" autoComplete="email" maxLength={254} required /></Field>
