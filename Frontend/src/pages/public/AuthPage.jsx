@@ -8,7 +8,6 @@ import { panelFor } from '../../utils/complaints'
 
 const loginOptions = [
   { label: 'User', title: 'Log in to ResolveDesk', description: 'Access your complaint workspace.' },
-  { label: 'Sub-Admin', title: 'Sub-Admin login', description: 'Access your assigned complaints.' },
   { label: 'Admin', title: 'Admin login', description: 'Access the administration dashboard.' },
 ]
 

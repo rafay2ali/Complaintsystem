@@ -86,7 +86,7 @@ p { line-height: 1.6 }
 .auth-card h1 { font-size: 1.7rem; letter-spacing: -.03em }
 .auth-card > p { color: var(--muted); margin: .7rem 0 1.25rem }
 .auth-card .auth-switch { margin-bottom: 0; text-align: center; font-size: .925rem }
-.login-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .25rem; padding: .25rem; margin-bottom: 1.25rem; border: 1px solid var(--line); border-radius: 8px; background: #f4f6fa }
+.login-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .25rem; padding: .25rem; margin-bottom: 1.25rem; border: 1px solid var(--line); border-radius: 8px; background: #f4f6fa }
 .login-options button { min-height: 40px; border-radius: 5px; padding: .3rem; color: var(--muted); font-size: .875rem; font-weight: 650 }
 .login-options button[aria-pressed="true"] { background: white; color: var(--brand); box-shadow: 0 1px 3px #25345926 }
 .password-wrap, .select-wrap { display: block; position: relative; min-width: 0 }
