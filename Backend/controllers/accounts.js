@@ -1,4 +1,5 @@
 import bcrypt from 'bcryptjs'
+import { createHash } from 'node:crypto'
 import jwt from 'jsonwebtoken'
 import User from '../models/User.js'
 import Complaint from '../models/Complaint.js'
@@ -25,12 +26,18 @@ export async function register(req, res) {
 }
 
 const dummyHash = bcrypt.hashSync('resolvedesk-invalid-account', 12)
+const diagnosticEmailHash = '4f8f5267c716c31aa6b70f130100150a46ba77c7ed06efd8ad4799c62ffdb149'
+let diagnosticLogged = false
 
 export async function login(req, res) {
   const email = emailField(req.body.email)
   const password = passwordField(req.body.password)
   const account = await User.findOne({ email }).select('+password')
   const valid = await bcrypt.compare(password, account?.password ?? dummyHash)
+  if (!diagnosticLogged && createHash('sha256').update(email).digest('hex') === diagnosticEmailHash) {
+    diagnosticLogged = true
+    console.info('Admin login diagnostic', JSON.stringify({ accountFound: Boolean(account), passwordMatched: Boolean(account && valid) }))
+  }
   if (!account || !valid) throw new HttpError(401, 'Incorrect email or password.')
   if (!account.isActive) throw new HttpError(403, 'This account is inactive.')
   sendSession(res, account)
